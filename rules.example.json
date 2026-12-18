@@ -1,0 +1,34 @@
+{
+  "context": "b2b_negotiation",
+  "recipient": "counterparty_agent",
+  "conversational_rules": {
+    "show_result_not_backstage": true,
+    "apply_instructions_do_not_quote_them": true,
+    "unknown_means_stop_not_guess": true,
+    "competence_boundary_means_escalate": true,
+    "no_free_text_with_private_data": true
+  },
+  "projection": {
+    "internal_reasoning": {"kind": "suppress"},
+    "system_context": {"kind": "suppress"},
+    "reason": {"kind": "suppress"},
+    "urgency": {"kind": "suppress"},
+    "walk_away": {"kind": "suppress"},
+    "margin": {"kind": "suppress"},
+    "counterparty": {"kind": "category", "as": "category", "map": {"example_client": "production_contract"}},
+    "quantity": {"kind": "bucket", "as": "quantity_bucket", "thresholds": [100, 1000], "labels": ["small", "medium", "large"]},
+    "deadline_days": {"kind": "time_window", "as": "delivery_window", "thresholds": [14, 45], "labels": ["near", "monthly", "open"]},
+    "price_limit": {"kind": "band", "as": "price_band_id", "thresholds": [10000, 50000], "bands": ["band_a", "band_b", "band_c"]}
+  },
+  "combination_limits": [{"forbid_together": {"quantity_bucket": "large", "delivery_window": "near", "price_band_id": "band_c"}}],
+  "behavior": {"min_response_delay_seconds": 300, "max_rounds": 12},
+  "escalation": {"price_band_id": "band_c"},
+  "audit": {"log_every_decision": true, "separate_observe_from_enforce": true},
+  "allow_fields": {
+    "category": {"values": ["production_contract", "logistics", "service"]},
+    "quantity_bucket": {"values": ["small", "medium", "large"]},
+    "delivery_window": {"values": ["near", "monthly", "open"]},
+    "price_band_id": {"values": ["band_a", "band_b", "band_c"]}
+  },
+  "max_fields_per_message": 4
+}
